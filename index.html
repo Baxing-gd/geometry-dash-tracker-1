@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827"><title>Geometry Dash Tracker</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e33;--panel2:#1d2943;--line:#2d3b59;--text:#eef3ff;--muted:#a9b7d2;--cyan:#54e2df;--pink:#ff70bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182747 0,#0b1020 55%);color:var(--text);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+header{padding:22px max(16px,calc((100vw - 1100px)/2));border-bottom:1px solid var(--line);background:#0b1020dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),#7d75ff);display:grid;place-items:center;color:#07101c;font-weight:1000;font-size:23px}h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px}
+.wrap{max-width:1100px;margin:auto;padding:22px 18px 55px}nav{display:flex;gap:8px;margin:8px 0 23px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 15px;border-radius:11px;font-weight:700;cursor:pointer}.tab.active{background:var(--cyan);color:#07101c;border-color:var(--cyan)}
+h2{font-size:25px;margin:0 0 4px}.desc{color:var(--muted);margin:0 0 18px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+button,.linkbtn{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;background:var(--cyan);color:#07101c;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button.secondary,.linkbtn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#57253b;color:#ffdce9}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}.card{background:linear-gradient(145deg,var(--panel),#111a2d);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}.card h3{margin:0 0 5px;font-size:18px;overflow-wrap:anywhere}.meta{color:var(--muted);font-size:13px}.card-actions{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}.card-actions button{font-size:12px;padding:7px 10px}
+.empty{padding:30px 18px;text-align:center;border:1px dashed #425273;border-radius:15px;color:var(--muted)}.stats{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.stat{background:var(--panel);border:1px solid var(--line);padding:9px 13px;border-radius:11px;color:var(--muted)}.stat b{color:var(--cyan);font-size:18px;margin-right:5px}
+.progress{height:8px;background:#293650;border-radius:20px;overflow:hidden;margin-top:9px}.bar{height:100%;background:linear-gradient(90deg,var(--cyan),#7d75ff);border-radius:20px}.pill{font-size:11px;padding:3px 8px;border-radius:20px;background:#243954;color:var(--cyan);display:inline-block;margin-top:5px}
+.diff{font-size:11px;font-weight:800;padding:3px 8px;border-radius:20px;display:inline-block;margin:4px 5px 0 0}.Easy{background:#1d684d;color:#a6ffd4}.Medium{background:#75621b;color:#ffe69a}.Hard{background:#9a481d;color:#ffd0ad}.Insane{background:#7d2b63;color:#ffc6ed}.Extreme{background:#9c253b;color:#ffd1d8}
+.modal{position:fixed;inset:0;background:#030712d9;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal.show{display:flex}.dialog{width:min(490px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:21px;max-height:90vh;overflow:auto}.dialog h3{margin:0 0 8px}
+label{display:block;color:var(--muted);font-size:13px;margin:11px 0 5px}input,textarea,select{width:100%;background:#0c1426;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}textarea{min-height:68px;resize:vertical}.form-actions{display:flex;gap:8px;margin-top:17px;justify-content:flex-end}
+.hidden{display:none!important}footer{color:#7f8eaa;text-align:center;font-size:12px;margin-top:30px}
+.history{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.history summary{color:var(--muted);cursor:pointer;font-size:12px}.history p{margin:5px 0;font-size:12px;color:var(--muted)}
+@media(max-width:600px){header{position:static}.wrap{padding:17px 13px 35px}.tab{flex:1;padding:10px 7px;font-size:12px}.stats>*{flex:1}}
+</style></head><body>
+<header><div class="brand"><div class="logo">GD</div><div><h1>Geometry Dash Tracker</h1><div class="sub">Twoje levele. Twój progres.</div></div></div></header>
+<main class="wrap">
+<nav>
+<button class="tab active" data-tab="tuff">⚡ Tuff Levels</button><button class="tab" data-tab="progression">📈 Progression</button>
+<button class="tab" data-tab="completed">🏆 Completed</button><button class="tab" data-tab="hardest">💀 Hardest</button>
+</nav>
+<section id="tuff"><h2>Tuff Levels</h2><p class="desc">Lista leveli, które chcesz zapisać — dodawaj własne wpisy i notatki.</p>
+<div class="toolbar"><button onclick="openModal('tuff')">＋ Dodaj level</button><button class="secondary" onclick="exportData()">Eksportuj dane</button><button class="secondary" onclick="document.getElementById('importFile').click()">Importuj dane</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><div id="tuffList" class="grid"></div></section>
+<section id="progression" class="hidden"><h2>Progression</h2><p class="desc">Śledź procenty, attempts i historię swoich postępów.</p>
+<div class="stats"><div class="stat"><b id="levelCount">0</b> leveli</div><div class="stat"><b id="totalAttempts">0</b> prób łącznie</div><div class="stat"><b id="bestProgress">0%</b> najlepszy progres</div></div>
+<div class="toolbar"><button onclick="openModal('progress')">＋ Dodaj level</button><a class="linkbtn secondary" href="https://aredl.net/" target="_blank" rel="noopener">Otwórz AREDL ↗</a><button class="secondary" onclick="sortProgress()">Sortuj: najwyższy %</button></div><div id="progressList" class="grid"></div></section>
+<section id="completed" class="hidden"><h2>Completed Demons</h2><p class="desc">Twoja lista ukończonych Extreme Demonów — ranking według miejsca, które wpiszesz.</p>
+<div class="stats"><div class="stat"><b id="completedCount">0</b> ukończonych</div><div class="stat"><b id="completedAttempts">0</b> attempts (wpisane)</div></div>
+<div class="toolbar"><button onclick="openModal('completed')">＋ Dodaj ukończony level</button><a class="linkbtn secondary" href="https://aredl.net/" target="_blank" rel="noopener">Sprawdź AREDL ↗</a></div><div id="completedList" class="grid"></div></section>
+<section id="hardest" class="hidden"><h2>Hardest</h2><p class="desc">Twoje najtrudniejsze levele. Ustaw pozycję w rankingu (1 = najtrudniejszy).</p>
+<div class="toolbar"><button onclick="openModal('hardest')">＋ Dodaj do Hardest</button></div><div id="hardestList" class="grid"></div></section>
+<footer>Dane zapisują się lokalnie w tej przeglądarce. Eksportuj kopię zapasową, żeby nie stracić wpisów.</footer>
+</main>
+<div class="modal" id="modal"><div class="dialog"><h3 id="modalTitle">Dodaj level</h3><form id="levelForm">
+<label for="name">Nazwa levela *</label><input id="name" required maxlength="100" placeholder="np. Bloodbath">
+<div id="notesField"><label for="notes">Notatki (opcjonalnie)</label><textarea id="notes" placeholder="Notatki..."></textarea></div>
+<div id="percentField" class="hidden"><label for="percent">Procent (%)</label><input id="percent" type="number" min="0" max="100" step="0.1" value="0"><label for="attempts">Attempts</label><input id="attempts" type="number" min="0" step="1" value="0"><label for="difficulty">Difficulty</label><select id="difficulty"><option>Extreme</option><option>Insane</option><option>Hard</option><option>Medium</option><option>Easy</option></select></div>
+<div id="rankField" class="hidden"><label for="rank">Pozycja / rank (1 = najwyżej)</label><input id="rank" type="number" min="1" step="1" value="1"><label for="doneAttempts">Attempts (opcjonalnie)</label><input id="doneAttempts" type="number" min="0" step="1" value="0"></div>
+<div class="form-actions"><button type="button" class="secondary" onclick="closeModal()">Anuluj</button><button type="submit">Zapisz</button></div></form></div></div>
+<script>
+const KEY='gdTracker_v2';let data;try{data=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{data={}};for(const k of ['tuff','progress','completed','hardest'])if(!Array.isArray(data[k]))data[k]=[];
+// Migrate the first release's saved data.
+try{const old=JSON.parse(localStorage.getItem('gdTracker_v1')||'{}');for(const k of ['tuff','progress'])if(!data[k].length&&Array.isArray(old[k]))data[k]=old[k].map(x=>({...x,history:x.history||[]}));}catch{}
+let mode='tuff',editId=null,progressSort='desc';const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function switchTab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['tuff','progression','completed','hardest'].forEach(x=>$(x).classList.toggle('hidden',x!==t))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+function openModal(which,id=null){mode=which;editId=id;let x=id?data[which].find(a=>a.id===id):null;$('modalTitle').textContent=(x?'Edytuj':'Dodaj')+' level';$('name').value=x?.name||'';$('notes').value=x?.notes||'';$('percent').value=x?.percent??0;$('attempts').value=x?.attempts??0;$('difficulty').value=x?.difficulty||'Extreme';$('rank').value=x?.rank??1;$('doneAttempts').value=x?.attempts??0;
+$('notesField').classList.toggle('hidden',which!=='tuff');$('percentField').classList.toggle('hidden',!['progress','hardest'].includes(which));$('rankField').classList.toggle('hidden',!['completed','hardest'].includes(which));if(which==='hardest'){$('rankField').querySelector('label').textContent='Pozycja w Hardest (1 = najtrudniejszy)';$('rank').value=x?.rank??data.hardest.length+1}else if(which==='completed')$('rankField').querySelector('label').textContent='Pozycja w Twoim rankingu (1 = najlepszy)';$('modal').classList.add('show');$('name').focus()}
+function closeModal(){$('modal').classList.remove('show')}
+$('levelForm').addEventListener('submit',e=>{e.preventDefault();let x={id:editId||crypto.randomUUID(),name:$('name').value.trim()};if(mode==='tuff')x.notes=$('notes').value.trim();
+if(mode==='progress'){x.percent=Math.max(0,Math.min(100,Number($('percent').value)||0));x.attempts=Math.max(0,Math.floor(Number($('attempts').value)||0));x.difficulty=$('difficulty').value;let old=data.progress.find(a=>a.id===editId);x.history=old?.history||[];if(old&&(old.percent!==x.percent||old.attempts!==x.attempts))x.history.unshift({percent:old.percent,attempts:old.attempts,date:new Date().toLocaleDateString('pl-PL')});}
+if(mode==='hardest'){x.percent=Math.max(0,Math.min(100,Number($('percent').value)||0));x.attempts=Math.max(0,Math.floor(Number($('attempts').value)||0));x.difficulty=$('difficulty').value;x.rank=Math.max(1,Math.floor(Number($('rank').value)||1))}
+if(mode==='completed'){x.rank=Math.max(1,Math.floor(Number($('rank').value)||1));x.attempts=Math.max(0,Math.floor(Number($('doneAttempts').value)||0));x.difficulty='Extreme'}
+let arr=data[mode],i=arr.findIndex(a=>a.id===x.id);if(i>=0)arr[i]=x;else arr.push(x);closeModal();save()});
+function removeItem(which,id){if(confirm('Usunąć ten level?')){data[which]=data[which].filter(x=>x.id!==id);save()}}
+function editBtn(which,id){return `<button class="secondary" onclick="openModal('${which}','${id}')">Edytuj</button><button class="danger" onclick="removeItem('${which}','${id}')">Usuń</button>`}
+function diff(x){return `<span class="diff ${esc(x)}">${esc(x)}</span>`}
+function render(){
+$('tuffList').innerHTML=data.tuff.length?data.tuff.map(x=>`<article class="card"><h3>${esc(x.name)}</h3><div class="meta">${esc(x.notes||'Bez notatek')}</div><div class="card-actions">${editBtn('tuff',x.id)}</div></article>`).join(''):'<div class="empty">Nie masz jeszcze leveli. Dodaj pierwszy wpis!</div>';
+let p=[...data.progress].sort((a,b)=>progressSort==='desc'?b.percent-a.percent:a.percent-b.percent);
+$('progressList').innerHTML=p.length?p.map(x=>`<article class="card"><h3>${esc(x.name)}</h3>${diff(x.difficulty||'Extreme')}<div class="stats"><div class="stat"><b>${x.percent}%</b> progress</div><div class="stat"><b>${x.attempts}</b> attempts</div></div><div class="progress"><div class="bar" style="width:${x.percent}%"></div></div>${x.history?.length?`<details class="history"><summary>Historia zmian (${x.history.length})</summary>${x.history.map(h=>`<p>${esc(h.date)} — ${h.percent}% · ${h.attempts} attempts</p>`).join('')}</details>`:''}<div class="card-actions">${editBtn('progress',x.id)}</div></article>`).join(''):'<div class="empty">Progression jest puste. Dodaj level, żeby śledzić postępy.</div>';
+$('levelCount').textContent=data.progress.length;$('totalAttempts').textContent=data.progress.reduce((s,x)=>s+x.attempts,0);$('bestProgress').textContent=(data.progress.length?Math.max(...data.progress.map(x=>x.percent)):0)+'%';
+let c=[...data.completed].sort((a,b)=>a.rank-b.rank);$('completedList').innerHTML=c.length?c.map(x=>`<article class="card"><h3>#${x.rank} · ${esc(x.name)}</h3>${diff('Extreme')}<div class="meta">${x.attempts} attempts${x.attempts?' zapisanych':''}</div><div class="card-actions">${editBtn('completed',x.id)}</div></article>`).join(''):'<div class="empty">Nie masz jeszcze ukończonych leveli. Dodaj pierwszy Extreme Demon!</div>';
+$('completedCount').textContent=data.completed.length;$('completedAttempts').textContent=data.completed.reduce((s,x)=>s+x.attempts,0);
+let h=[...data.hardest].sort((a,b)=>a.rank-b.rank);$('hardestList').innerHTML=h.length?h.map(x=>`<article class="card"><h3>#${x.rank} · ${esc(x.name)}</h3>${diff(x.difficulty||'Extreme')}<div class="stats"><div class="stat"><b>${x.percent}%</b> progress</div><div class="stat"><b>${x.attempts}</b> attempts</div></div><div class="progress"><div class="bar" style="width:${x.percent}%"></div></div><div class="card-actions">${editBtn('hardest',x.id)}</div></article>`).join(''):'<div class="empty">Dodaj swoje najtrudniejsze levele i ustaw ich kolejność.</div>'}
+function sortProgress(){progressSort=progressSort==='desc'?'asc':'desc';render();document.querySelector('[onclick="sortProgress()"]').textContent=progressSort==='desc'?'Sortuj: najwyższy %':'Sortuj: najniższy %'}
+function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='geometry-dash-tracker-backup.json';a.click();URL.revokeObjectURL(u)}
+$('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());for(const k of ['tuff','progress','completed','hardest'])if(!Array.isArray(d[k]))d[k]=[];data=d;save();alert('Dane zaimportowane!')}catch{alert('Nie udało się odczytać kopii JSON.')}e.target.value=''});
+render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
